@@ -3,14 +3,18 @@ package com.sattarget.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.GeomagneticField
 import android.hardware.SensorManager
 import android.hardware.camera2.CameraCharacteristics
 import android.location.Location
 import android.location.LocationManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.core.os.CancellationSignal
+import android.text.format.DateFormat
 import android.util.Log
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -40,6 +44,8 @@ import androidx.core.widget.addTextChangedListener
 import com.sattarget.app.databinding.ActivityMainBinding
 import com.sattarget.app.databinding.DialogLocationBinding
 import com.sattarget.app.databinding.DialogSatellitesBinding
+import com.sattarget.app.databinding.DialogStationBinding
+import java.util.Date
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
@@ -55,6 +61,12 @@ class MainActivity : AppCompatActivity() {
     private var manualLocation = false
     private var declination = 0.0
     private var target: Satellite? = null
+
+    /** True when the space station is the target instead of [target]. */
+    private var tracking = false
+    private var station: SpaceStation? = null
+    private var pass: Pass? = null
+    private var nextSearch = 0L
 
     private var aligning = false
     private var headingCorrection = 0.0
@@ -73,10 +85,19 @@ class MainActivity : AppCompatActivity() {
             refresh()
         }
 
-    private val minuteTick = object : Runnable {
+    /** What to do once the user has answered the notification request. */
+    private var afterNotifyRequest: (() -> Unit)? = null
+    private val notifyPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            afterNotifyRequest?.invoke()
+            afterNotifyRequest = null
+        }
+
+    private val tick = object : Runnable {
         override fun run() {
             updateSun()
-            ui.root.postDelayed(this, 10_000)
+            updateStation()
+            ui.root.postDelayed(this, 1000)
         }
     }
 
@@ -91,7 +112,8 @@ class MainActivity : AppCompatActivity() {
         restore()
 
         ui.pick.setOnClickListener { pickSatellite() }
-        ui.info.setOnClickListener { if (!aligning) pickSatellite() }
+        ui.station.setOnClickListener { showStation() }
+        ui.info.setOnClickListener { if (!aligning) { if (tracking) showStation() else pickSatellite() } }
         ui.align.setOnClickListener { if (aligning) finishAlign() else startAlign() }
         ui.location.setOnClickListener { if (aligning) resetAlign() else editLocation() }
         ui.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
@@ -100,14 +122,27 @@ class MainActivity : AppCompatActivity() {
             updateFocal()
         }
         setUpTouch()
+        loadStation()
+        if (savedInstanceState == null) openedFromAlert(intent)
         refresh()
+        StationAlerts.startUpdates(this)
 
-        val needed = arrayOf(
+        val needed = listOfNotNull(
             Manifest.permission.CAMERA,
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        )
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null
+        ).toTypedArray()
         if (savedInstanceState == null && needed.any { !granted(it) }) permissions.launch(needed)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openedFromAlert(intent)
+    }
+
+    private fun openedFromAlert(intent: Intent) {
+        if (intent.getBooleanExtra(StationAlerts.EXTRA_STATION, false)) setTracking(true)
     }
 
     override fun onStart() {
@@ -115,13 +150,14 @@ class MainActivity : AppCompatActivity() {
         orientation.start()
         startCamera()
         requestLocation()
-        minuteTick.run()
+        tick.run()
+        updateOrbit()
         updateStatus()
     }
 
     override fun onStop() {
         super.onStop()
-        ui.root.removeCallbacks(minuteTick)
+        ui.root.removeCallbacks(tick)
         locationCancel?.cancel()
         orientation.stop()
         ui.overlay.pose = null
@@ -141,6 +177,7 @@ class MainActivity : AppCompatActivity() {
             setLocation(prefs.getString("lat", "0")!!.toDouble(), prefs.getString("lon", "0")!!.toDouble())
         }
         pitchCorrection = prefs.getFloat("pitch", 0f).toDouble()
+        tracking = prefs.getBoolean("tracking", false)
         prefs.getString("targetName", null)?.let {
             val saved = Satellite(prefs.getString("targetLon", "0")!!.toDouble(), it)
             // Picks up a corrected name after an app update.
@@ -158,19 +195,23 @@ class MainActivity : AppCompatActivity() {
         ).declination.toDouble()
         prefs.edit().putString("lat", newLat.toString()).putString("lon", newLon.toString())
             .putBoolean("manual", manualLocation).apply()
+        if (station != null) loadStation()
+        StationAlerts.scheduleAsync(this)
     }
 
     private fun refresh() {
         val la = lat
         val lo = lon
         val t = target
-        ui.title.text = t?.let { "${it.name}  ${it.position}" } ?: getString(R.string.tap_to_choose)
+        if (!tracking) ui.title.text = t?.let { "${it.name}  ${it.position}" } ?: getString(R.string.tap_to_choose)
         if (la != null && lo != null) {
             val dirs = satellites.map { OverlayView.Marker(it, SkyMath.lookAngles(la, lo, it.lon)) }
             val belt = (-164..164).map { SkyMath.lookAngles(la, lo, lo + it / 2.0) }.filter { it.el >= 0 }
             ui.overlay.setSky(dirs, belt)
         }
-        if (la == null || lo == null || t == null) {
+        if (tracking) {
+            updateStation()
+        } else if (la == null || lo == null || t == null) {
             ui.overlay.target = null
             ui.angles.text = ""
         } else {
@@ -194,6 +235,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updatePose() {
         if (orientation.hasFix && lat != null) {
+            moveStation()
             ui.overlay.pose = currentPose()
         }
         updateStatus()
@@ -218,6 +260,153 @@ class MainActivity : AppCompatActivity() {
         val text = getString(s)
         if (ui.status.text.toString() != text) ui.status.text = text
     }
+
+    // ---- Space station ----
+
+    private fun loadStation() {
+        station = StationAlerts.station(this)
+        pass = null
+        nextSearch = 0
+    }
+
+    private fun updateOrbit() {
+        Thread {
+            StationOrbit.refresh(applicationContext)
+            StationAlerts.scheduleAsync(this)
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                loadStation()
+                updateStation()
+            }
+        }.start()
+    }
+
+    private fun setTracking(on: Boolean) {
+        tracking = on
+        prefs.edit().putBoolean("tracking", on).apply()
+        refresh()
+    }
+
+    /** Once a second: picks the current or next pass and updates the text. */
+    private fun updateStation() {
+        val s = station
+        val now = System.currentTimeMillis()
+        if (s != null && (pass?.end ?: 0) <= now && now >= nextSearch) {
+            pass = s.passes(now, now + 10 * 86400_000L).firstOrNull()
+            // Where there are no passes, such as near the poles, look again only now and then.
+            nextSearch = if (pass == null) now + 3600_000 else 0
+        }
+        val p = pass
+        val near = p != null && p.start - now < 10 * 60_000
+        ui.overlay.stationPath = if (s != null && p != null && (tracking || near)) s.path(p) else emptyList()
+        moveStation()
+        if (!tracking) return
+
+        ui.title.text = getString(R.string.station_name)
+        val time = DateFormat.getTimeFormat(this)
+        ui.angles.text = when {
+            lat == null -> ""
+            s == null -> getString(R.string.station_no_orbit)
+            p == null -> getString(R.string.station_no_passes)
+            now >= p.start -> s.look(now)?.let {
+                getString(
+                    R.string.station_up, it.dir.az, it.dir.el,
+                    String.format(Locale.getDefault(), "%,d", Math.round(it.rangeKm)), time.format(Date(p.end))
+                )
+            } ?: ""
+            else -> getString(
+                R.string.station_down, time.format(Date(p.start)),
+                resources.getStringArray(R.array.compass_points)[SkyMath.compassPoint(p.startDir.az)],
+                countdown(p.start - now), Math.round(p.peakDir.el).toInt(), time.format(Date(p.peak))
+            )
+        }
+    }
+
+    /** Every frame, because the station crosses the picture quickly. */
+    private fun moveStation() {
+        val now = System.currentTimeMillis()
+        val p = pass
+        val dir = if (p != null && now in p.start..p.end) station?.look(now)?.dir?.takeIf { it.el >= 0 } else null
+        ui.overlay.station = dir?.let { OverlayView.Marker(getString(R.string.station_label), it) }
+        if (!tracking) return
+        // Before it rises, the target is the place on the horizon where it will appear.
+        ui.overlay.target = ui.overlay.station ?: p?.takeIf { now < it.start }?.let {
+            val at = DateFormat.getTimeFormat(this).format(Date(it.start))
+            OverlayView.Marker(getString(R.string.station_rises_here, at), AzEl(it.startDir.az, 0.0))
+        }
+    }
+
+    private fun countdown(ms: Long): String {
+        val s = ms / 1000
+        return if (s >= 3600) String.format(Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+        else String.format(Locale.US, "%d:%02d", s / 60, s % 60)
+    }
+
+    private fun showStation() {
+        val d = DialogStationBinding.inflate(layoutInflater)
+        val now = System.currentTimeMillis()
+        val s = station
+        val next = s?.passes(now, now + 10 * 86400_000L)?.take(5)?.toList().orEmpty()
+        val day = java.text.SimpleDateFormat("EEE d MMM", Locale.getDefault())
+        d.passes.text = when {
+            lat == null -> getString(R.string.no_location)
+            s == null -> getString(R.string.station_no_orbit)
+            next.isEmpty() -> getString(R.string.station_no_passes)
+            else -> next.joinToString("\n\n") { "${day.format(Date(it.start))}: ${StationAlerts.describe(this, it)}" }
+        }
+        d.alerts.check(
+            when (StationAlerts.mode(this)) {
+                AlertMode.ALL -> R.id.alertAll
+                AlertMode.VISIBLE -> R.id.alertVisible
+                AlertMode.OFF -> R.id.alertOff
+            }
+        )
+        fun showBlocked() {
+            d.blocked.visibility = if (StationAlerts.canNotify(this)) View.GONE else View.VISIBLE
+        }
+        showBlocked()
+        d.blocked.setOnClickListener { openNotificationSettings() }
+        if (StationAlerts.mode(this) != AlertMode.OFF) askToNotify { showBlocked() }
+        d.alerts.setOnCheckedChangeListener { _, id ->
+            val m = when (id) {
+                R.id.alertAll -> AlertMode.ALL
+                R.id.alertVisible -> AlertMode.VISIBLE
+                else -> AlertMode.OFF
+            }
+            StationAlerts.setMode(this, m)
+            if (m != AlertMode.OFF) askToNotify { showBlocked() }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.station_name)
+            .setView(d.root)
+            .setPositiveButton(R.string.station_track) { _, _ -> setTracking(true) }
+            .setNegativeButton(R.string.close, null)
+            .setNeutralButton(R.string.station_test) { _, _ -> askToNotify { testAlert() } }
+            .show()
+    }
+
+    /** Asks for permission to show alerts if that is missing, then runs [then] whatever the answer. */
+    private fun askToNotify(then: () -> Unit) {
+        if (StationAlerts.canNotify(this) || Build.VERSION.SDK_INT < 33) return then()
+        afterNotifyRequest = then
+        notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private fun testAlert() {
+        val problem = when {
+            !StationAlerts.canNotify(this) -> R.string.alert_blocked_toast
+            station == null -> R.string.station_no_orbit
+            else -> null
+        }
+        if (problem == null) StationAlerts.test(this)
+        Toast.makeText(this, problem ?: R.string.station_test_sent, Toast.LENGTH_LONG).show()
+        // Android stops showing its question after two refusals, so settings is the only way left.
+        if (problem == R.string.alert_blocked_toast) openNotificationSettings()
+    }
+
+    private fun openNotificationSettings() = startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    )
 
     // ---- Alignment ----
 
@@ -247,6 +436,7 @@ class MainActivity : AppCompatActivity() {
         ui.align.setText(if (on) R.string.done else R.string.align)
         ui.location.setText(if (on) R.string.reset else R.string.location)
         ui.pick.isEnabled = !on
+        ui.station.isEnabled = !on
         updateStatus()
     }
 
@@ -447,6 +637,7 @@ class MainActivity : AppCompatActivity() {
         d.list.setOnItemClickListener { _, _, i, _ ->
             val s = shown[i]
             target = s
+            setTracking(false)
             prefs.edit().putString("targetName", s.name).putString("targetLon", s.lon.toString()).apply()
             refresh()
             dialog.dismiss()

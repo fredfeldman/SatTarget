@@ -26,4 +26,43 @@
     <string name="cancel">Cancel</string>
     <string name="bad_location">Enter latitude from -90 to 90 and longitude from -180 to 180.</string>
     <string name="overlay_description">Camera view with satellite positions</string>
+
+    <string name="station">Station</string>
+    <string name="station_name">Space station (ISS)</string>
+    <string name="station_label">Space station</string>
+    <string name="station_rises_here">Rises here %1$s</string>
+    <string name="station_up">Azimuth %1$.1f° true   Elevation %2$.1f°\n%3$s km away, sets %4$s</string>
+    <string name="station_down">Rises %1$s in the %2$s, in %3$s\nHighest %4$d° at %5$s</string>
+    <string name="station_no_orbit">Waiting for orbit data. Connect to the internet once to download it.</string>
+    <string name="station_no_passes">It does not pass over your location in the next 10 days.</string>
+    <string name="station_pass">Rises %1$s in the %2$s, highest %3$d° in the %4$s at %5$s.</string>
+    <string name="station_visible">Visible to the eye %1$s to %2$s if the sky is clear.</string>
+    <string name="station_not_visible">Not visible to the eye.</string>
+    <string name="station_channel">Space station passes</string>
+    <string name="station_now">The space station is overhead now</string>
+    <plurals name="station_soon">
+        <item quantity="one">Space station in %d minute</item>
+        <item quantity="other">Space station in %d minutes</item>
+    </plurals>
+    <string name="station_test_title">Test: next space station pass</string>
+    <string name="station_test_sent">A test alert will appear in about 10 seconds.</string>
+    <string name="station_track">Track</string>
+    <string name="station_test">Test alert</string>
+    <string name="close">Close</string>
+    <string name="alert_heading">Alert me 10 minutes before</string>
+    <string name="alert_all">Every pass, day and night</string>
+    <string name="alert_visible">Only passes I can see</string>
+    <string name="alert_blocked_toast">Turn on notifications for SatTarget to get alerts.</string>
+    <string name="alert_off">Never</string>
+    <string name="alert_blocked">Alerts are blocked: notifications are off for SatTarget. Tap here to allow them.</string>
+    <string-array name="compass_points">
+        <item>north</item>
+        <item>northeast</item>
+        <item>east</item>
+        <item>southeast</item>
+        <item>south</item>
+        <item>southwest</item>
+        <item>west</item>
+        <item>northwest</item>
+    </string-array>
 </resources>

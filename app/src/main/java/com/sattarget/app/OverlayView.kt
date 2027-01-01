@@ -3,6 +3,7 @@ package com.sattarget.app
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
@@ -15,7 +16,9 @@ import kotlin.math.hypot
 
 /** Draws the satellite belt, horizon, Sun and guidance over the camera picture. */
 class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
-    class Marker(val sat: Satellite, val dir: AzEl)
+    class Marker(val label: String, val dir: AzEl, val lon: Double? = null) {
+        constructor(sat: Satellite, dir: AzEl) : this("${sat.position}  ${sat.name}", dir, sat.lon)
+    }
 
     var pose: CameraPose? = null
         set(v) { field = v; postInvalidateOnAnimation() }
@@ -25,6 +28,12 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     var target: Marker? = null
         set(v) { field = v; postInvalidateOnAnimation() }
     var sun: AzEl? = null
+        set(v) { field = v; postInvalidateOnAnimation() }
+    /** The space station while it is above the horizon. */
+    var station: Marker? = null
+        set(v) { field = v; postInvalidateOnAnimation() }
+    /** The station's current or next trip across the sky. */
+    var stationPath: List<AzEl> = emptyList()
         set(v) { field = v; postInvalidateOnAnimation() }
     /** Height hidden by the panels, so that arrows stay visible. */
     var insetTop = 0
@@ -40,6 +49,7 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         setShadowLayer(4 * dp, 0f, 0f, Color.BLACK)
     }
+    private val dashes = DashPathEffect(floatArrayOf(10 * dp, 7 * dp), 0f)
     private val path = Path()
     private val pt = FloatArray(2)
 
@@ -89,7 +99,15 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         stroke.strokeWidth = 2.5f * dp
         polyline(canvas, p, belt)
 
+        if (stationPath.isNotEmpty()) {
+            stroke.color = STATION
+            stroke.pathEffect = dashes
+            polyline(canvas, p, stationPath)
+            stroke.pathEffect = null
+        }
+
         drawSatellites(canvas, p)
+        station?.let { drawStation(canvas, p, it) }
         sun?.let { if (it.el > -1) drawSun(canvas, p, it) }
         drawCrosshair(canvas, p)
     }
@@ -111,7 +129,7 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         text.textSize = 13 * sp
         // The target is labelled first, and others only where there is room beside it.
         val labelled = ArrayList<Float>()
-        val t = target?.takeIf { it.dir.el > 0 }
+        val t = target?.takeIf { it.dir.el >= 0 }
         if (t != null && project(p, t.dir) && onScreen(20 * dp)) {
             val (x, y) = pt
             stroke.color = TARGET
@@ -125,7 +143,7 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
             labelled += x
         }
         for (m in markers) {
-            if (m.sat.lon == t?.sat?.lon) continue
+            if (m.lon == t?.lon) continue
             if (!project(p, m.dir) || !onScreen(20 * dp)) continue
             val (x, y) = pt
             fill.color = Color.WHITE
@@ -141,8 +159,20 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         text.color = color
         canvas.save()
         canvas.rotate(-60f, x, y)
-        canvas.drawText("${m.sat.position}  ${m.sat.name}", x + gap, y + 4 * dp, text)
+        canvas.drawText(m.label, x + gap, y + 4 * dp, text)
         canvas.restore()
+    }
+
+    private fun drawStation(canvas: Canvas, p: CameraPose, s: Marker) {
+        if (!project(p, s.dir) || !onScreen(20 * dp)) return
+        val (x, y) = pt
+        fill.color = STATION
+        canvas.drawCircle(x, y, 8 * dp, fill)
+        if (target?.label == s.label) return
+        text.color = STATION
+        text.textAlign = Paint.Align.CENTER
+        text.textSize = 15 * sp
+        canvas.drawText(s.label, x, y + 26 * dp, text)
     }
 
     private fun drawSun(canvas: Canvas, p: CameraPose, s: AzEl) {
@@ -162,7 +192,7 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         val cx = width / 2f
         val cy = height / 2f
         val c = p.centre()
-        val t = target?.takeIf { it.dir.el > 0 }
+        val t = target?.takeIf { it.dir.el >= 0 }
         val v = t?.let { p.toCamera(it.dir) }
         val off = v?.let { SkyMath.deg(atan2(hypot(it.x, it.y), it.fwd)) }
         val hit = off != null && off < ON_TARGET_DEG
@@ -223,6 +253,7 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         private const val ON_TARGET_DEG = 1.0
         private val BELT = Color.parseColor("#4DD0E1")
         private val TARGET = Color.parseColor("#FF8A65")
+        private val STATION = Color.parseColor("#E1A6FF")
         private val SUN = Color.parseColor("#FFD54F")
         private val HIT = Color.parseColor("#69F0AE")
         private val COMPASS = arrayOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")

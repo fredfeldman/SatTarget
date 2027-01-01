@@ -39,21 +39,34 @@ object SkyMath {
         return deg(atan(num / tan(rad(lat))))
     }
 
-    /** Sun position, good to a few hundredths of a degree (refraction ignored). */
-    fun sun(lat: Double, lon: Double, epochMs: Long): AzEl {
-        val d = epochMs / 86400000.0 + 2440587.5 - 2451545.0
+    private fun days(epochMs: Long) = epochMs / 86400000.0 + 2440587.5 - 2451545.0
+
+    /** Greenwich sidereal angle. */
+    fun siderealDegrees(epochMs: Long) = norm360(280.46061837 + 360.98564736629 * days(epochMs))
+
+    /** Unit vector to the Sun in equatorial coordinates, good to a few hundredths of a degree. */
+    fun sunVector(epochMs: Long): DoubleArray {
+        val d = days(epochMs)
         val g = rad(357.529 + 0.98560028 * d)
         val lambda = rad(280.459 + 0.98564736 * d + 1.915 * sin(g) + 0.020 * sin(2 * g))
         val obl = rad(23.439 - 0.00000036 * d)
-        val ra = atan2(cos(obl) * sin(lambda), cos(lambda))
-        val dec = asin(sin(obl) * sin(lambda))
-        val ha = rad(norm360(280.46061837 + 360.98564736629 * d) + lon) - ra
+        return doubleArrayOf(cos(lambda), cos(obl) * sin(lambda), sin(obl) * sin(lambda))
+    }
+
+    /** Direction of the Sun (refraction ignored). */
+    fun sun(lat: Double, lon: Double, epochMs: Long): AzEl {
+        val v = sunVector(epochMs)
+        val dec = asin(v[2])
+        val ha = rad(siderealDegrees(epochMs) + lon) - atan2(v[1], v[0])
         val p = rad(lat)
         val e = -cos(dec) * sin(ha)
         val n = sin(dec) * cos(p) - cos(dec) * cos(ha) * sin(p)
         val u = sin(dec) * sin(p) + cos(dec) * cos(ha) * cos(p)
         return AzEl(norm360(deg(atan2(e, n))), deg(atan2(u, hypot(e, n))))
     }
+
+    /** Nearest of the eight compass points, as an index: 0 is north, 2 is east. */
+    fun compassPoint(az: Double) = (norm360(az) / 45).roundToInt() % 8
 
     fun formatLon(lon: Double): String {
         val l = norm180(lon)

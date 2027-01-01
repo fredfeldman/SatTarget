@@ -16,6 +16,16 @@ LNB skew is for linear polarisation. Positive is clockwise, seen from behind the
 the satellite. On an offset dish, the face sits more upright than the elevation shown: use the
 scale on the dish mount.
 
+## Space station
+Tap **Station** for the next passes over your location. **Track** guides you to where the station
+will rise, then follows it across the sky. A notification comes 10 minutes before each pass that
+climbs above 10°; you can limit it to passes you can see by eye, or turn it off.
+
+The app downloads the station's orbit from CelesTrak about twice a day and works out passes on the
+phone. Your location is never sent. Alerts use the location from the last time the app was open.
+If the phone puts SatTarget into deep sleep, alerts stop: on Samsung, add it to
+**Settings > Battery > Background usage limits > Never auto sleeping apps**.
+
 ## Build
     powershell -ExecutionPolicy Bypass -File .\build.ps1
 

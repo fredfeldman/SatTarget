@@ -64,6 +64,20 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/choose_satellite"
+            android:letterSpacing="0"
+            android:paddingHorizontal="4dp"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/station"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="@string/station"
+            android:letterSpacing="0"
+            android:paddingHorizontal="4dp"
             android:textAllCaps="false" />
 
         <Button
@@ -71,9 +85,11 @@
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
+            android:layout_marginHorizontal="6dp"
             android:layout_weight="1"
             android:text="@string/align"
+            android:letterSpacing="0"
+            android:paddingHorizontal="4dp"
             android:textAllCaps="false" />
 
         <Button
@@ -83,6 +99,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/location"
+            android:letterSpacing="0"
+            android:paddingHorizontal="4dp"
             android:textAllCaps="false" />
     </LinearLayout>
 </FrameLayout>
