@@ -14,6 +14,13 @@ android {
         versionCode = 1
         versionName = "1.0.0"
     }
+    buildTypes {
+        release {
+            // Signed with this PC's debug key, so it installs over test builds.
+            // Use a private release key before publishing in an app store.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
