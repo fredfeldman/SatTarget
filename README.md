@@ -24,3 +24,9 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 ## Satellite list
 Edit `app/src/main/assets/satellites.csv`. Its header says which entries have been checked.
 
+
+## License
+Copyright (C) 2027 fredfeldman
+
+SatTarget is free software under the GNU General Public License, version 3.0. It comes with no
+warranty. See [LICENSE](LICENSE) for the full terms.
