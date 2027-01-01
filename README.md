@@ -1,4 +1,4 @@
-﻿# SatTarget
+# SatTarget
 
 Android app for aiming a satellite dish. It draws the geostationary satellites over the live
 camera picture, so you can see where each one is and whether a tree or roof is in the way.
@@ -28,5 +28,12 @@ Edit `app/src/main/assets/satellites.csv`. Its header says which entries have be
 ## License
 Copyright (C) 2027 fredfeldman
 
-SatTarget is free software under the GNU General Public License, version 3.0. It comes with no
-warranty. See [LICENSE](LICENSE) for the full terms.
+SatTarget is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE)
+for the full terms.
+
+SPDX-License-Identifier: GPL-3.0-or-later
