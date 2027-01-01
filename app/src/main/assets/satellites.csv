@@ -1,0 +1,165 @@
+# longitude (degrees, East positive, West negative), name
+# Checked 2027-01-01 against CelesTrak orbit data (where each satellite actually is),
+# the oe-alliance satellites.xml (October 2026) and, for 75E to 63W, KingOfSat.
+# Satellites move and retire, so check again from time to time.
+-177.0,NSS 9
+-139.0,SES-22
+-135.0,SES-19
+-133.0,Galaxy 33
+-131.0,SES-21
+-129.0,Galaxy 34 / SES-15
+-127.0,Galaxy 37 / Horizons 4
+-125.0,Galaxy 30
+-123.0,Galaxy 18
+-121.0,Galaxy 31
+-119.0,EchoStar 14/15 (DISH) / Anik F3
+-116.9,Eutelsat 117 West A/B
+-114.9,Eutelsat 115 West B
+-111.1,Anik F2
+-110.0,EchoStar 11/23 (DISH)
+-107.3,Anik F1R/G1
+-105.0,SES-11 / EchoStar 105
+-103.0,SES-3/18 / DirecTV T12
+-101.0,SES-1 / DirecTV T16
+-99.1,Galaxy 16 / DirecTV T11/T14
+-97.0,Galaxy 19
+-95.0,Galaxy 3C / Intelsat 30/31
+-93.1,Galaxy 35
+-91.0,Galaxy 32 / Nimiq 6
+-89.0,Galaxy 36
+-87.0,SES-2 / TKSat 1
+-84.0,Star One D1
+-82.0,Nimiq 4 (Bell TV)
+-81.0,ARSAT-2
+-78.8,Sky Mexico 1
+-77.0,QuetzSat 1
+-75.0,Star One C3
+-73.9,Hispasat 74W-1 / Horizons 2
+-72.7,Nimiq 5 (DISH)
+-71.8,ARSAT-1
+-70.0,Star One C4/D2
+-67.0,SES-10
+-65.0,Eutelsat 65 West A
+-63.0,Telstar 19V
+-61.5,EchoStar 16/18 (DISH)
+-61.0,Amazonas 3/5/Nexus
+-58.0,Intelsat 21
+-55.5,Intelsat 34
+-53.0,Intelsat 23
+-50.1,Intelsat 902
+-47.5,SES-14
+-45.0,Intelsat 14
+-43.1,Sky Brasil 1
+-40.5,SES-6
+-37.5,NSS 10 / Telstar 11N
+-36.0,Hispasat 36W-1
+-34.5,Intelsat 35e
+-31.5,Intelsat 904 / New Dawn
+-30.0,Hispasat 30W-5/6
+-27.1,Galaxy 28
+-24.8,AlComSat 1
+-22.0,SES-4
+-18.0,Intelsat 37e
+-15.0,Telstar 12 Vantage
+-14.0,Express AM8
+-11.0,Express AM44
+-8.0,Eutelsat 8 West B
+-7.0,Nilesat 201/301 / Eutelsat 7 West A
+-5.0,Eutelsat 5 West B
+-4.0,Dror 1
+-3.0,ABS-3A
+-0.8,Thor 5/6/7 / Intelsat 10-02
+1.9,BulgariaSat 1
+3.0,Eutelsat 3B
+4.8,Astra 4A / SES-5
+7.0,Eutelsat 7C
+9.0,Eutelsat 9B
+10.0,Eutelsat 10B
+13.0,Hot Bird 13F/13G
+16.0,Eutelsat 16D
+17.0,Amos 17
+19.2,Astra 1KR/1M/1N/1P
+20.0,Arabsat 5C
+21.6,Eutelsat 21B
+23.5,Astra 3B/3C
+25.5,Es'hail 1
+26.0,Badr 7/8 / Es'hail 2 (QO-100)
+28.2,Astra 2E/2F/2G
+30.5,Arabsat 5A/6A
+31.0,Turksat 5A
+33.0,Eutelsat 33F
+34.4,Badr 4
+36.0,Eutelsat 36D / Express AMU1
+38.2,Paksat MM1
+39.0,Hellas Sat 3/4
+40.0,Express AM7
+42.0,Turksat 3A/4A/5B/6A
+42.5,NigComSat 1R
+45.0,Intelsat 38
+46.0,Azerspace 1
+49.0,Yamal 601
+50.0,Turksat 4B
+51.5,Belintersat 1
+52.3,TurkmenAlem / Al Yah 1
+53.0,Express AM6
+55.0,Yamal 402
+56.0,Express AT2
+57.0,NSS 12
+58.5,KazSat 3
+62.0,Intelsat 39
+64.2,Intelsat 906
+65.0,Amos 4
+66.0,Intelsat 17
+68.5,Intelsat 20
+70.5,Eutelsat 70B
+72.1,Intelsat 22
+75.0,ABS-2/2A
+76.5,Apstar 7
+78.5,Thaicom 6/8
+80.0,Express 80
+83.0,GSAT 10/24/30
+85.2,Intelsat 15/16
+87.5,ChinaSat 12
+88.0,ST-2
+90.0,Yamal 401
+91.5,Measat 3b/3d
+92.2,ChinaSat 9C
+93.5,GSAT 15/17
+95.0,SES-8/12
+96.5,Express 103
+97.4,GSAT 9
+98.0,ChinaSat 11
+100.5,AsiaSat 5
+103.0,Express AMU3
+105.5,AsiaSat 7
+108.2,SES-7/9 / Telkom 4
+110.0,BSAT-4A/4B / JCSAT-110A
+113.0,Koreasat 5A / Nusantara 5
+115.5,ChinaSat 6E
+116.0,Koreasat 6A/7
+118.0,Telkom 3S
+119.1,Bangabandhu 1
+120.0,AsiaSat 6 / Thaicom 7
+122.2,AsiaSat 9
+124.0,JCSAT-4B
+125.0,ChinaSat 6D
+128.0,JCSAT-3A
+128.5,LaoSat 1
+132.0,Vinasat 1/2 / JCSAT-5A
+134.0,Apstar 6C/6D
+138.0,Apstar 5C / Telstar 18V
+140.0,Express AM5
+144.0,JCSAT-16
+145.0,Express AMU7
+146.0,Nusantara Satu
+150.5,BRIsat
+152.0,Optus D1
+154.0,JCSAT-2B
+156.0,Optus 10/D3
+159.0,ABS-6
+160.0,Measat 3a / Koreasat 6
+162.0,Superbird B3
+166.0,Intelsat 19
+169.0,Horizons 3e
+172.0,Eutelsat 172B
+180.0,Intelsat 18

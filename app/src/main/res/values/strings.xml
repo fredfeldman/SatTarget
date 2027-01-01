@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SatTarget</string>
+    <string name="choose_satellite">Satellite</string>
+    <string name="align">Align</string>
+    <string name="done">Done</string>
+    <string name="reset">Reset</string>
+    <string name="location">Location</string>
+    <string name="tap_to_choose">Tap to choose a satellite</string>
+    <string name="search_hint">Name, or position such as 19.2E or 101W</string>
+    <string name="below_horizon">Below the horizon here</string>
+    <string name="waiting_location">Waiting for your location…</string>
+    <string name="no_location">Location needed. Tap Location to allow it or type it in.</string>
+    <string name="align_sun">Drag the overlay until the yellow Sun marker sits on the real Sun in the picture. Never look at the Sun directly.</string>
+    <string name="align_landmark">The Sun is down. Point the + at something whose true bearing you know, then drag left or right until the heading at the bottom matches it.</string>
+    <string name="heading_compass">Heading: compass only, may be off by 10° or more. Use Align.</string>
+    <string name="heading_poor">Compass needs calibrating: move the phone in a figure 8, away from metal.</string>
+    <string name="heading_locked">Heading: aligned, held by gyroscope. Align again after a few minutes.</string>
+    <string name="heading_offset">Heading: compass with your correction.</string>
+    <string name="no_compass">This phone has no usable compass sensor, so the overlay cannot work.</string>
+    <string name="no_camera">Camera not available. Allow camera access in Android settings.</string>
+    <string name="latitude">Latitude (south is negative)</string>
+    <string name="longitude">Longitude (west is negative)</string>
+    <string name="use_gps">Use phone location</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="bad_location">Enter latitude from -90 to 90 and longitude from -180 to 180.</string>
+    <string name="overlay_description">Camera view with satellite positions</string>
+</resources>
